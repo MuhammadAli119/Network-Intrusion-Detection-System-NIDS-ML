@@ -1,4 +1,4 @@
-"""Training entry points. Validation selects models; official test data remains untouched."""
+"""Backward-compatible training imports; see model_training for implementation."""
 from __future__ import annotations
 import json
 import joblib
@@ -11,11 +11,13 @@ from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 from .config import (BINARY_MODEL_PATH, BINARY_TARGET, MODELS_DIR, MULTICLASS_MODEL_PATH,
                      MULTICLASS_TARGET, ensure_output_directories)
+from .model_training import candidate_models as complete_candidate_models, train_all as complete_train_all, train_task as complete_train_task
 from .data_loader import load_training_data
 from .preprocessing import build_preprocessor, feature_frame
 
 def candidate_models(multiclass: bool = False) -> dict:
     # SVC probability is enabled to support dashboard confidence, at a training-time cost.
+    return complete_candidate_models()
     return {
         "logistic_regression": LogisticRegression(max_iter=1000, class_weight="balanced"),
         "decision_tree": DecisionTreeClassifier(class_weight="balanced", random_state=42),
@@ -26,6 +28,7 @@ def candidate_models(multiclass: bool = False) -> dict:
     }
 
 def train_task(task: str = "binary") -> tuple[Pipeline, dict]:
+    return complete_train_task(task)
     data = load_training_data()
     target = BINARY_TARGET if task == "binary" else MULTICLASS_TARGET
     if target not in data:
@@ -53,10 +56,4 @@ def train_task(task: str = "binary") -> tuple[Pipeline, dict]:
     return best_pipeline, metadata
 
 def train_all() -> dict:
-    _, binary = train_task("binary")
-    results = {"binary": binary}
-    try:
-        _, results["multiclass"] = train_task("multiclass")
-    except ValueError as error:
-        results["multiclass"] = {"skipped": str(error)}
-    return results
+    return complete_train_all()

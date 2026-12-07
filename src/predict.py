@@ -27,3 +27,14 @@ def predict_dataframe(data: pd.DataFrame, task: str = "binary") -> pd.DataFrame:
 
 def predict_csv(path: str | Path, task: str = "binary") -> pd.DataFrame:
     return predict_dataframe(pd.read_csv(path), task)
+
+def predict_record(record: dict, task: str = "binary") -> dict:
+    """Return one validated, application-ready prediction."""
+    if not isinstance(record, dict):
+        raise ValueError("record must be a dictionary of network feature values")
+    row = predict_dataframe(pd.DataFrame([record]), task).iloc[0]
+    predicted = row["prediction"] if task == "binary" else row["attack_category_prediction"]
+    attack = str(predicted).lower() not in {"benign", "normal", "0", "0.0"}
+    return {"traffic_status": "ATTACK" if attack else "BENIGN", "predicted_class": str(predicted),
+            "model": load_model(task).named_steps["model"].__class__.__name__,
+            "confidence": float(row["prediction_confidence"]) if "prediction_confidence" in row else None}

@@ -2,18 +2,22 @@
 import argparse
 import json
 from src.config import BINARY_TARGET, MULTICLASS_TARGET, REPORTS_DIR, ensure_output_directories
-from src.data_loader import load_testing_data
+from src.data_loader import load_testing_data, load_training_data
 from src.evaluate import evaluate_classifier, save_report
 from src.predict import load_model
 from src.preprocessing import feature_frame
 from src.train import train_all
+from src.unsupervised import compare_kmeans
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="UNSW-NB15 NIDS")
-    parser.add_argument("--task", choices=["train", "evaluate"], required=True)
+    parser.add_argument("--task", choices=["train", "evaluate", "cluster"], required=True)
     args = parser.parse_args()
     if args.task == "train":
         print(json.dumps(train_all(), indent=2))
+        return
+    if args.task == "cluster":
+        print(compare_kmeans(load_training_data()).to_string(index=False))
         return
     data = load_testing_data()  # The official testing set is used only here.
     ensure_output_directories()

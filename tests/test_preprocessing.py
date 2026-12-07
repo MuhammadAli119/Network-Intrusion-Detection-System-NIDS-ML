@@ -8,3 +8,4 @@ def test_preprocessor_handles_unseen_category():
 def test_targets_not_features():
     data = pd.DataFrame({"id":[1], "label":[1], "attack_cat":["Exploits"], "proto":["tcp"]})
     assert feature_frame(data, "multiclass").columns.tolist() == ["proto"]
+    assert feature_frame(data, "binary").columns.tolist() == ["proto"]
