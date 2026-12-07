@@ -1,12 +1,17 @@
-"""CSV-based dashboard. It does not capture or inspect live network traffic."""
+"""NIDS Security Center landing page: uploaded-CSV analysis only."""
 from pathlib import Path
 import sys
-import pandas as pd
 import streamlit as st
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from components.dashboard import summary_cards
-from components.visualizations import prediction_chart
-from src.predict import predict_dataframe, load_model
+from src.dashboard_ui import apply_theme, render_overview, sidebar_brand
+
+st.set_page_config(page_title="NIDS Security Center", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
+apply_theme()
+sidebar_brand()
+render_overview()
+
+_LEGACY_SINGLE_PAGE_SOURCE = """Legacy single-page implementation retained as non-executing source history.
 
 st.set_page_config(page_title="NIDS Dashboard", page_icon="🛡️", layout="wide")
 st.title("🛡️ Network Intrusion Detection System")
@@ -29,3 +34,4 @@ else:
     try:
         model = load_model(); st.write("Binary model loaded:", type(model.named_steps["model"]).__name__); st.info("Run `python main.py --task evaluate` to generate official held-out metrics and confusion matrices.")
     except FileNotFoundError as e: st.warning(str(e))
+"""

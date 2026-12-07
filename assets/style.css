@@ -1,0 +1,26 @@
+/* NIDS Security Center — compact SOC visual system */
+:root { color-scheme: dark; }
+[data-testid="stAppViewContainer"], [data-testid="stHeader"] { background: #080D18; }
+[data-testid="stSidebar"] { background: #101827; border-right: 1px solid #243248; }
+section[data-testid="stSidebar"] { min-width: 250px !important; max-width: 250px !important; }
+[data-testid="stSidebar"] * { color: #c8d4e3; }
+[data-testid="stSidebarNav"] { padding-top: .75rem; }
+[data-testid="stSidebarNav"] a { border-radius: 8px; margin: 3px 8px; padding: 8px 10px; border-left: 3px solid transparent; }
+[data-testid="stSidebarNav"] a[href="/"] { display: none !important; }
+[data-testid="stSidebarNav"] a:hover, [data-testid="stSidebarNav"] a[aria-current="page"] { color: #fff !important; background: #142940; border-left-color: #00C8FF; }
+.block-container { max-width: 1450px; padding-top: 1rem; padding-bottom: 1.5rem; }
+h1 { color: #f8fbff !important; font-size: 1.65rem !important; letter-spacing: -.025em; margin-bottom: .05rem !important; }
+h2, h3 { color: #f8fbff !important; }
+p, label, [data-testid="stCaptionContainer"] { color: #94a3b8 !important; }
+.soc-brand { margin: .35rem .9rem 1.15rem; padding: 1rem; border: 1px solid #21334b; border-radius: 12px; background: linear-gradient(135deg,#14253b,#101827); }
+.soc-brand h3 { margin: 0; color: #fff !important; font-size: 1rem; letter-spacing: .06em; }.soc-brand p { margin: .25rem 0 0; font-size: .72rem; }
+.section-kicker { color: #00C8FF; text-transform: uppercase; letter-spacing: .13em; font-weight: 700; font-size: .70rem; margin-bottom: .25rem; }
+.section-heading { font-size: 1.08rem; color: #f8fbff; margin: .75rem 0 .45rem; font-weight: 650; }
+.info-banner { display:flex; align-items:center; gap:.65rem; margin:.55rem 0 .7rem; padding:.7rem .85rem; background:#14243A; border:1px solid #23415F; border-radius:10px; color:#E2E8F0; font-size:.88rem; line-height:1.35; }.info-banner-accent { display:block; width:3px; height:1.35rem; flex:0 0 3px; border-radius:3px; background:#00C8FF; }
+.metric-card { box-sizing:border-box; display:flex; flex-direction:column; background: #121F33; border: 1px solid #213550; border-radius: 12px; padding: .9rem 1rem; height:112px; box-shadow: 0 8px 22px rgba(0,0,0,.16); transition: transform .18s,border-color .18s; }
+.metric-card:hover { transform: translateY(-2px); border-color: #00C8FF; }.metric-label { color:#93a5ba; font-size:.73rem; text-transform:uppercase; letter-spacing:.07em; line-height:1.15; }.metric-value { color:#f8fbff; font-size:1.55rem; font-weight:700; line-height:1.2; margin:.22rem 0; }.metric-detail { color:#8092a8; font-size:.78rem; line-height:1.15; margin-top:auto; }.accent-cyan { border-top: 2px solid #00C8FF; }.accent-green { border-top: 2px solid #00D68F; }.accent-red { border-top: 2px solid #FF4757; }.accent-orange { border-top: 2px solid #FFB547; }
+.model-card, .insight-panel { background:#121F33; border:1px solid #213550; border-radius:12px; padding:1rem; box-shadow:0 8px 22px rgba(0,0,0,.14); }
+.model-card { min-height:112px; border-left:3px solid #00C8FF; }.model-name { color:#F1F5F9; font-size:1.12rem; font-weight:700; margin:.32rem 0 .75rem; }.model-metrics { display:flex; flex-wrap:wrap; gap:.55rem 1rem; color:#DCE8F5; font-size:.78rem; }.model-metrics b { color:#94A3B8; font-weight:600; }.insight-panel { color:#DCE8F5; line-height:1.75; border-left:3px solid #00D68F; }
+[data-testid="stAlert"], [data-testid="stAlert"] > div, div[data-baseweb="notification"] { border-radius: 10px; border: 1px solid #23415F !important; background:#14243A !important; color:#E2E8F0 !important; } [data-testid="stAlert"] *, div[data-baseweb="notification"] * { color:#E2E8F0 !important; }
+[data-testid="stDataFrame"] { border: 1px solid #263a55; border-radius: 10px; overflow: hidden; }
+button[kind="primary"] { background:#00a9db !important; color:#06111d !important; font-weight:700; border:0 !important; border-radius:8px !important; }

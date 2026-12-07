@@ -1,0 +1,4 @@
+record_number,binary_predicted_status,predicted_attack_category,detection_result
+1,ATTACK,Fuzzers,Attack category predicted
+2,ATTACK,Fuzzers,Attack category predicted
+3,ATTACK,Fuzzers,Attack category predicted
