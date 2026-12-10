@@ -14,6 +14,12 @@ def _connection():
     conn = sqlite3.connect(DB_PATH); conn.execute("""CREATE TABLE IF NOT EXISTS analyses (
         id TEXT PRIMARY KEY, analyzed_at TEXT NOT NULL, filename TEXT NOT NULL, total_records INTEGER NOT NULL,
         benign_count INTEGER NOT NULL, attack_count INTEGER NOT NULL, categories_json TEXT NOT NULL, report_path TEXT NOT NULL)""")
+    # A separate table preserves the original analysis schema and its existing rows.
+    conn.execute("""CREATE TABLE IF NOT EXISTS universal_evaluations (
+        id TEXT PRIMARY KEY, evaluated_at TEXT NOT NULL, filename TEXT NOT NULL, dataset_identification TEXT NOT NULL,
+        evaluation_mode TEXT NOT NULL, model_used TEXT NOT NULL, mapping_json TEXT NOT NULL,
+        training_rows INTEGER, validation_rows INTEGER, testing_rows INTEGER, metrics_json TEXT NOT NULL,
+        status TEXT NOT NULL, synthetic_indicator INTEGER NOT NULL)""")
     return conn
 
 def save_analysis(filename: str, predictions: pd.DataFrame, summary: dict) -> str:
@@ -34,3 +40,28 @@ def report_bytes(identifier: str) -> bytes:
     with _connection() as conn: row = conn.execute("SELECT report_path FROM analyses WHERE id = ?", (identifier,)).fetchone()
     if not row: raise ValueError("Unknown analysis history record.")
     return Path(row[0]).read_bytes()
+
+def save_universal_evaluation(filename: str, inspection: dict, outcome: dict | None,
+                              mode: str, status: str, error: str | None = None) -> str:
+    """Persist metadata/metrics only; raw uploads and prediction rows are not stored."""
+    identifier = str(uuid.uuid4()); evaluated_at = datetime.now(timezone.utc).isoformat()
+    split = (outcome or {}).get("split_sizes", {})
+    metrics = (outcome or {}).get("metrics", {})
+    if error:
+        metrics = {"error": error}
+    with _connection() as conn:
+        conn.execute("INSERT INTO universal_evaluations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+            identifier, evaluated_at, Path(filename).name, json.dumps(inspection["identity"]), mode,
+            (outcome or {}).get("model_name", "existing_unsw_pipelines" if mode == "existing_unsw_prediction" else "not_run"),
+            json.dumps(inspection["compatibility"]), split.get("training"), split.get("validation"), split.get("testing"),
+            json.dumps(metrics), status, int(bool(inspection["quality"].get("synthetic_indicator"))),
+        ))
+    return identifier
+
+def list_universal_evaluations() -> pd.DataFrame:
+    with _connection() as conn:
+        data = pd.read_sql_query("SELECT * FROM universal_evaluations ORDER BY evaluated_at DESC", conn)
+    if not data.empty:
+        data["dataset_type"] = data["dataset_identification"].map(lambda value: json.loads(value).get("name", "Unknown"))
+        data["accuracy"] = data["metrics_json"].map(lambda value: json.loads(value).get("accuracy"))
+    return data
